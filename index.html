@@ -187,9 +187,9 @@
   /* ── header ── */
   header { text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; isolation: isolate; }
   .mark {
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
     background: var(--card);
     border: 1px solid var(--border-card);
     box-shadow: var(--shadow);
@@ -197,24 +197,27 @@
     align-items: center;
     justify-content: center;
   }
-  .mark svg { width: 40px; height: 40px; overflow: visible; }
+  .mark svg { width: 54px; height: 54px; overflow: visible; }
   .mark path { fill: none; stroke-width: 3.625; stroke-linecap: round; }
   /* the heritage: 影組 as a quiet watermark behind the 彡 mark, neutral ink that
      blends into the ground (colour alpha, not opacity, so the entrance fade still works;
      centred without transform, so the entrance slide still works) */
   .logo {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(56px - var(--wm-size) / 2);   /* glyph centre between the mark and the wordmark */
+    left: 50%;
+    translate: -50% 0;              /* centred on the page, not on the narrow header: the glyphs
+                                       are wider than it and overflowed to the right. translate,
+                                       not transform, so the entrance slide still composes */
+    width: max-content;
+    top: calc(70px - var(--wm-size) / 2);   /* glyph centre between the mark and the wordmark */
     z-index: -1;
-    --wm-size: 210px;
+    --wm-size: 240px;
     font-family: var(--serif);
     font-weight: 700;
     font-size: var(--wm-size);
     line-height: 1;
     letter-spacing: .02em;
-    color: color-mix(in srgb, var(--text) 6%, transparent);
+    color: color-mix(in srgb, var(--text) 3.5%, transparent);
     pointer-events: none;
     user-select: none;
     white-space: nowrap;
@@ -702,7 +705,7 @@
     .seam { width: 100%; height: 24px; }
     .mark { width: 54px; height: 54px; border-radius: 14px; }
     .mark svg { width: 36px; height: 36px; }
-    .logo { --wm-size: 150px; top: calc(50px - var(--wm-size) / 2); }
+    .logo { --wm-size: 160px; top: calc(64px - var(--wm-size) / 2); }
     .wordmark { font-size: 14px; }
     .subtitle { letter-spacing: 0.22em; }
     footer { margin-top: 48px; }
