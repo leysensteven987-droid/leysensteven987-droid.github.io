@@ -185,7 +185,7 @@
   }
 
   /* ── header ── */
-  header { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  header { text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; isolation: isolate; }
   .mark {
     width: 60px;
     height: 60px;
@@ -199,21 +199,32 @@
   }
   .mark svg { width: 40px; height: 40px; overflow: visible; }
   .mark path { fill: none; stroke-width: 3.625; stroke-linecap: round; }
+  /* the heritage: 影組 as a quiet watermark behind the 彡 mark, neutral ink that
+     blends into the ground (colour alpha, not opacity, so the entrance fade still works;
+     centred without transform, so the entrance slide still works) */
   .logo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(56px - var(--wm-size) / 2);   /* glyph centre between the mark and the wordmark */
+    z-index: -1;
+    --wm-size: 210px;
     font-family: var(--serif);
     font-weight: 700;
-    font-size: 56px;
-    color: var(--seal-red);         /* the main kanji carries the seal red */
+    font-size: var(--wm-size);
     line-height: 1;
-    letter-spacing: .04em;
-    margin-top: 26px;
+    letter-spacing: .02em;
+    color: color-mix(in srgb, var(--text) 6%, transparent);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
   }
   .wordmark {
     font-weight: 600;
     font-size: 15px;
     letter-spacing: 0.42em;
     color: var(--muted);
-    margin: 18px 0 0 0.42em;
+    margin: 26px 0 0 0.42em;
   }
   .subtitle {
     display: inline-flex;
@@ -691,7 +702,7 @@
     .seam { width: 100%; height: 24px; }
     .mark { width: 54px; height: 54px; border-radius: 14px; }
     .mark svg { width: 36px; height: 36px; }
-    .logo { font-size: 48px; margin-top: 22px; }
+    .logo { --wm-size: 150px; top: calc(50px - var(--wm-size) / 2); }
     .wordmark { font-size: 14px; }
     .subtitle { letter-spacing: 0.22em; }
     footer { margin-top: 48px; }
@@ -720,7 +731,7 @@
       <div class="mark" aria-hidden="true">
         <svg viewBox="0 0 32 32"><path pathLength="1" d="M 20.125 6.875 L 12.375 10.4375" stroke="#8dafee"/><path pathLength="1" d="M 21.875 12.75 L 10.75 17.9375" stroke="#5b8def"/><path pathLength="1" d="M 23 18.25 L 9.125 25.125" stroke="#2563eb"/></svg>
       </div>
-      <div class="logo">影組</div>
+      <div class="logo" aria-hidden="true">影組</div>
       <div class="wordmark">KAGE-GUMI</div>
       <div class="subtitle">Shadow Crew Protocol</div>
     </header>
