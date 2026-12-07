@@ -289,8 +289,16 @@
     border-color: color-mix(in srgb, var(--accent) 40%, var(--border-card));
     box-shadow: var(--shadow-hover);
   }
+  /* the badge sits beside the card (no button inside a link), so its hover lifts the card too */
+  .gate-wrap:hover > a.gate {
+    transform: translateY(-2px);
+    background: var(--card-alt);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border-card));
+    box-shadow: var(--shadow-hover);
+  }
   .say:hover::before, .say:focus-within::before,
   .film:hover::before, .film:focus-within::before,
+  .gate-wrap:hover > a.gate::before,
   a.gate:hover::before, a.gate:focus-visible::before { transform: scaleX(1); }
 
   /* ── say it: pronunciation card, between the header and the doors ── */
@@ -429,67 +437,169 @@
     color: var(--dim);
   }
   .film-meta span + span::before { content: "·"; margin-right: 8px; color: var(--faint); }
-  /* the screen: 16:9, the video under a branded cover until first play */
-  .film-frame {
-    position: relative;
+  /* the gallery: one tile per KG film, a poster frame + caption; a press opens the shared player */
+  .reel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
     margin-top: 24px;
+  }
+  .reel-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .reel-shot {
+    position: relative;
+    display: block;
     aspect-ratio: 16 / 9;
     border-radius: 10px;
     overflow: hidden;
     background: var(--deep);
     border: 1px solid var(--border);
+    transition: border-color .35s ease, box-shadow .35s ease;
   }
-  .film-frame video {
-    position: absolute;
-    inset: 0;
+  .reel-shot img {
     width: 100%;
     height: 100%;
     display: block;
-    background: #000;
-    object-fit: contain;
+    object-fit: cover;
+    transition: transform .5s var(--ease), filter .35s ease;
   }
-  .film-cover {
+  /* the frames are light-themed; take the glare off on the dim page */
+  html[data-theme="dim"] .reel-shot img { filter: brightness(.86); }
+  .reel-shot .play {
     position: absolute;
-    inset: 0;
-    z-index: 2;
-    width: 100%;
-    border: 0;
-    cursor: pointer;
-    font-family: var(--sans);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    background: radial-gradient(70% 80% at 50% 45%, var(--card) 0%, var(--deep) 100%);
-    transition: opacity .45s ease, visibility 0s linear .45s;
-  }
-  .film-cover .play {
-    width: 78px;
-    height: 78px;
+    left: 12px;
+    bottom: 12px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 0 0 8px var(--accent-wash), var(--shadow);
-    transition: transform .35s var(--ease), box-shadow .35s ease;
+    box-shadow: 0 0 0 6px var(--accent-wash), var(--shadow);
+    transition: transform .35s var(--ease);
   }
-  .film-cover .play svg { width: 26px; height: 26px; margin-left: 4px; }
-  .film-cover .cue {
+  .reel-shot .play svg { width: 16px; height: 16px; margin-left: 3px; }
+  .reel-shot .dur {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
     font-family: var(--mono);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.06em;
+    color: #fff;
+    background: rgba(15,23,42,.78);
+    padding: 3px 7px;
+    border-radius: 4px;
+  }
+  .reel-tile:hover .reel-shot,
+  .reel-tile:focus-visible .reel-shot { border-color: var(--accent); box-shadow: var(--shadow-hover); }
+  .reel-tile:hover .reel-shot img,
+  .reel-tile:focus-visible .reel-shot img { transform: scale(1.03); filter: none; }
+  .reel-tile:hover .play,
+  .reel-tile:focus-visible .play { transform: scale(1.08); }
+  .reel-tile:focus-visible { outline: none; }
+  .reel-cap { display: flex; flex-direction: column; gap: 4px; }
+  .reel-cap .no {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
+    color: var(--dim);
+  }
+  .reel-cap b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+  .reel-cap .what { font-size: 14px; line-height: 1.55; color: var(--muted); }
+
+  /* the film badge on a tool card: a small play mark, never the lead (the card still opens the store) */
+  .gate-wrap { position: relative; display: flex; }
+  .gate-wrap > a.gate { flex: 1; }
+  .film-badge {
+    position: absolute;
+    top: 28px;
+    right: 24px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: transform 0.35s var(--ease), border-color .25s ease, background-color .25s ease, color .25s ease;
+  }
+  .film-badge .yt {
+    width: 26px;
+    height: 18px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #fff;
+  }
+  .film-badge .yt svg { width: 9px; height: 9px; margin-left: 1px; }
+  .gate-wrap:hover .film-badge { transform: translateY(-2px); }
+  .film-badge:hover, .film-badge:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--accent-wash);
     color: var(--accent-ink);
   }
-  .film-cover:hover .play,
-  .film-cover:focus-visible .play { transform: scale(1.06); box-shadow: 0 0 0 12px var(--accent-wash), var(--shadow-hover); }
-  .film-cover:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
-  .film.is-playing .film-cover { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  /* the shared player: one dialog for every film on the page */
+  .player {
+    margin: auto;
+    width: min(1100px, 92vw);
+    padding: 0;
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow-hover);
+    overflow: hidden;
+  }
+  .player::backdrop { background: rgba(8,12,20,.78); backdrop-filter: blur(3px); }
+  .player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 10px 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .player-x {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .player-x:hover, .player-x:focus-visible { outline: none; border-color: var(--accent); color: var(--accent-ink); }
+  .player video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 
   /* the doors below the film */
   .doors-seam { height: 64px; }
@@ -630,6 +740,7 @@
   html.preanim .say,
   html.preanim .film,
   html.preanim a.gate-left,
+  html.preanim .film-badge,
   html.preanim a.gate-right,
   html.preanim .seam,
   html.preanim .say-seam,
@@ -675,6 +786,7 @@
   html.preanim.play .say-seam { opacity: 1; transform: none; transition-delay: 0.62s; }
   html.preanim.play .film        { opacity: 1; transform: none; transition-delay: 0.66s; }
   html.preanim.play a.gate-left  { opacity: 1; transform: none; transition-delay: 0.78s; }
+  html.preanim.play .film-badge  { opacity: 1; transition: opacity 0.6s ease 0.95s, transform 0.35s var(--ease), border-color .25s ease, background-color .25s ease, color .25s ease; }
   html.preanim.play a.gate-right { opacity: 1; transform: none; transition-delay: 0.88s; }
   html.preanim.play .seam     { opacity: 1; transform: none; transition-delay: 1.00s; }
   html.preanim.play footer    { opacity: 1; transform: none; transition-delay: 1.12s; }
@@ -689,11 +801,9 @@
     .film-head { flex-direction: column; align-items: flex-start; gap: 14px; }
     .film h2 { font-size: 24px; margin: 18px 0 8px; }
     .film-head p { font-size: 15px; }
-    .film-frame { margin-top: 18px; border-radius: 8px; }
-    .film-cover { gap: 12px; }
-    .film-cover .play { width: 60px; height: 60px; }
-    .film-cover .play svg { width: 20px; height: 20px; }
-    .film-cover .cue { font-size: 10.5px; letter-spacing: 0.18em; }
+    .reel { grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
+    .reel-shot { border-radius: 8px; }
+    .film-badge { top: 24px; right: 20px; }
     .doors-seam { height: 40px; }
     .gateways { grid-template-columns: 1fr; }
     a.gate { min-height: 0; padding: 30px 24px 28px; }
@@ -755,25 +865,42 @@
 
     <div class="say-seam" aria-hidden="true"></div>
 
-    <!-- the film replaces the old Presentation door (03DEC26) -->
+    <!-- the films: a small gallery of the KG films (07DEC26), played in the shared player below -->
     <section class="film" id="film" aria-labelledby="film-h">
       <div class="film-head">
         <div>
           <div class="eyebrow">
-            For everyone &middot; The film
+            For everyone &middot; The films
           </div>
-          <h2 id="film-h">Kage-gumi, in under two minutes</h2>
-          <p>What Kage-gumi is and how its crew of autonomous operatives works - explained for a non-AI audience. Not every operative makes an appearance: the film features part of the crew.</p>
+          <h2 id="film-h">Kage-gumi on film</h2>
+          <p>What Kage-gumi is, how its crew of autonomous operatives works and how it knows what it knows - explained for a non-AI audience. Not every operative makes an appearance.</p>
         </div>
-        <div class="film-meta" aria-hidden="true"><span id="film-dur">1:39</span><span>Sound on</span></div>
+        <div class="film-meta" aria-hidden="true"><span>2 films</span><span>Sound on</span></div>
       </div>
-      <div class="film-frame">
-        <video id="film-video" preload="metadata" playsinline aria-labelledby="film-h">
-          <source src="/kageGumi-promoVideo1.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="film-cover" id="film-play" aria-label="Play the Kage-gumi film">
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17L20.5 12z" fill="currentColor"/></svg></span>
-          <span class="cue" aria-hidden="true">Play the film</span>
+      <div class="reel">
+        <button type="button" class="reel-tile" data-film="/kageGumi-promoVideo1.mp4" data-title="Kage-gumi, in under two minutes" aria-label="Play film one: Kage-gumi, in under two minutes (1:39)">
+          <span class="reel-shot">
+            <img src="/film1-poster.jpg" alt="" width="960" height="540" loading="lazy">
+            <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17L20.5 12z" fill="currentColor"/></svg></span>
+            <span class="dur" aria-hidden="true">1:39</span>
+          </span>
+          <span class="reel-cap" aria-hidden="true">
+            <span class="no">Film one</span>
+            <b>Kage-gumi, in under two minutes</b>
+            <span class="what">What it is and how the crew works, from first ask to sign-off.</span>
+          </span>
+        </button>
+        <button type="button" class="reel-tile" data-film="/kageGumi-promoVideo2.mp4" data-title="How KG knows" aria-label="Play film two: How KG knows (1:49)">
+          <span class="reel-shot">
+            <img src="/film2-poster.jpg" alt="" width="960" height="540" loading="lazy">
+            <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17L20.5 12z" fill="currentColor"/></svg></span>
+            <span class="dur" aria-hidden="true">1:49</span>
+          </span>
+          <span class="reel-cap" aria-hidden="true">
+            <span class="no">Film two</span>
+            <b>How KG knows</b>
+            <span class="what">Where an answer comes from: its own shelves first, the live system last.</span>
+          </span>
         </button>
       </div>
     </section>
@@ -781,14 +908,20 @@
     <div class="doors-seam" aria-hidden="true"></div>
 
     <main class="gateways">
-      <a class="gate gate-left" href="https://chromewebstore.google.com/detail/%E9%80%8F-t%C5%8Dshi-kage-gumi/mmdcociekeljppgoojjnboamoddlbibb">
-        <div class="eyebrow">
-          The Seer
-        </div>
-        <h2><span class="jp">透</span>Tōshi</h2>
-        <p>Lift the veil - an in-browser inspector that shows what any Esko WebCenter page is built from. Hover to highlight, pick to locate, X-ray the whole page, jump to any editor.</p>
-        <div class="go">Meet Tōshi <span class="arw">&rarr;</span></div>
-      </a>
+      <div class="gate-wrap">
+        <a class="gate gate-left" href="https://chromewebstore.google.com/detail/%E9%80%8F-t%C5%8Dshi-kage-gumi/mmdcociekeljppgoojjnboamoddlbibb">
+          <div class="eyebrow">
+            The Seer
+          </div>
+          <h2><span class="jp">透</span>Tōshi</h2>
+          <p>Lift the veil - an in-browser inspector that shows what any Esko WebCenter page is built from. Hover to highlight, pick to locate, X-ray the whole page, jump to any editor.</p>
+          <div class="go">Meet Tōshi <span class="arw">&rarr;</span></div>
+        </a>
+        <!-- Tōshi's film: a small badge beside the store link, not the lead (07DEC26) -->
+        <button type="button" class="film-badge" data-film="/kageGumi-promoVideo3.mp4" data-title="Tōshi in every browser" aria-label="Watch the Tōshi film: Tōshi in every browser (2:10)" title="Watch the film">
+          <span class="yt" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M2 1v8l7-4z" fill="currentColor"/></svg></span>2:10
+        </button>
+      </div>
 
       <div class="seam" aria-hidden="true"></div>
 
@@ -801,6 +934,15 @@
         <div class="go">Meet Toki <span class="arw">&rarr;</span></div>
       </a>
     </main>
+
+    <!-- the shared player: every film button opens it; closing stops and unloads the film -->
+    <dialog class="player" id="player" aria-labelledby="player-h">
+      <div class="player-bar">
+        <span id="player-h"></span>
+        <button type="button" class="player-x" id="player-x" aria-label="Close the film">&times;</button>
+      </div>
+      <video id="player-video" controls playsinline preload="none"></video>
+    </dialog>
 
     <footer>
       <div class="punchline">The crew presents itself.</div>
@@ -875,23 +1017,36 @@
     });
   }
 
-  /* the film: the cover is a poster we draw ourselves; first press lifts it,
-     hands the native controls over and plays. The real length replaces the
-     1:39 label once the metadata is in. */
-  var film = document.getElementById('film');
-  var vid = document.getElementById('film-video');
-  var cover = document.getElementById('film-play');
-  if (film && vid && cover) {
-    vid.addEventListener('loadedmetadata', function () {
-      var s = Math.round(vid.duration || 0), el = document.getElementById('film-dur');
-      if (s > 0 && el) el.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
-    });
-    cover.addEventListener('click', function () {
-      film.classList.add('is-playing');
-      vid.controls = true;
-      var p = vid.play();
+  /* the films: every [data-film] button (gallery tiles, the Tōshi badge) opens
+     the one shared dialog player. Nothing is fetched until a film is chosen;
+     closing (button, Esc, backdrop) pauses and unloads it. No <dialog>
+     support: the button opens the file itself in a new tab. */
+  var player = document.getElementById('player');
+  var pVid = document.getElementById('player-video');
+  var pTitle = document.getElementById('player-h');
+  var opener = null;
+  var films = document.querySelectorAll('[data-film]');
+  for (var i = 0; i < films.length; i++) {
+    films[i].addEventListener('click', function () {
+      var src = this.getAttribute('data-film');
+      if (!player || typeof player.showModal !== 'function') { window.open(src, '_blank', 'noopener'); return; }
+      opener = this;
+      pTitle.textContent = this.getAttribute('data-title') || '';
+      pVid.src = src;
+      player.showModal();
+      var p = pVid.play();
       if (p && p.catch) p.catch(function () {});   // blocked: the controls are there to press
-      vid.focus();
+    });
+  }
+  if (player && pVid) {
+    document.getElementById('player-x').addEventListener('click', function () { player.close(); });
+    // a press on the backdrop lands on the dialog itself, never on its content
+    player.addEventListener('click', function (e) { if (e.target === player) player.close(); });
+    player.addEventListener('close', function () {
+      pVid.pause();
+      pVid.removeAttribute('src');
+      pVid.load();
+      if (opener) { opener.focus(); opener = null; }
     });
   }
 
